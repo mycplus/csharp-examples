@@ -1,0 +1,41 @@
+name: binary-tree
+
+on:
+  push:
+    paths: ['data-structures/binary-tree/**', '.github/workflows/binary-tree.yml']
+  pull_request:
+    paths: ['data-structures/binary-tree/**', '.github/workflows/binary-tree.yml']
+
+defaults:
+  run:
+    working-directory: data-structures/binary-tree
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build (analyzer warnings are errors)
+        run: dotnet build BinaryTree.slnx -c Release
+      - name: Tests
+        run: dotnet run --project tests/BstTests -c Release --no-build
+      - name: Demo prints the article's output
+        shell: bash
+        run: dotnet run --project src/BstDemo -c Release --no-build | diff --strip-trailing-cr - tests/expected/BstDemo.txt
+      - name: A deep recursion ends the process
+        shell: bash
+        run: |
+          dotnet run --project src/RecursiveHeight -c Release --no-build -- 1000 | tee ok.txt
+          grep -q "n = 1,000: height 999" ok.txt
+          if dotnet run --project src/RecursiveHeight -c Release --no-build -- 1000000 > so.out 2> so.err; then
+            echo "expected the process to end with a stack overflow"; exit 1
+          fi
+          grep -q "Stack overflow" so.err || { cat so.err; exit 1; }
+          echo "1,000,000 levels: process terminated by a stack overflow"

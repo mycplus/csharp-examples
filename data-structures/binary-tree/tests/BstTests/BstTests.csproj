@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MyCPlus.BinaryTree.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/BstDemo/BstDemo.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../expected/BstDemo.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
