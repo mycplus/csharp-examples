@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BstDemo/BstDemo.csproj" />
+    <Project Path="src/RecursiveHeight/RecursiveHeight.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BstTests/BstTests.csproj" />
+  </Folder>
+</Solution>
