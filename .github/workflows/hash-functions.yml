@@ -1,0 +1,32 @@
+name: hash-functions
+
+on:
+  push:
+    paths: ['cryptography/hash-functions/**', '.github/workflows/hash-functions.yml']
+  pull_request:
+    paths: ['cryptography/hash-functions/**', '.github/workflows/hash-functions.yml']
+
+defaults:
+  run:
+    working-directory: cryptography/hash-functions
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build (analyzer warnings are errors)
+        run: dotnet build HashFunctions.slnx -c Release
+      - name: All vectors
+        shell: bash
+        run: dotnet run --project tests/DigestTests -c Release --no-build | diff --strip-trailing-cr - tests/expected/DigestTests.txt
+      - name: Demo prints the article's output
+        shell: bash
+        run: dotnet run --project src/DigestDemo -c Release --no-build | diff --strip-trailing-cr - tests/expected/DigestDemo.txt
