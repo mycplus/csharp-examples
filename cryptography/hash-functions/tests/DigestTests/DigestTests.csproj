@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MyCPlus.Cryptography.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../vectors/*.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="vectors" />
+  </ItemGroup>
+</Project>
