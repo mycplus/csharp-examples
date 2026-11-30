@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MyCPlus.HashTable.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/ChainDemo/ChainDemo.csproj" />
+    <ProjectReference Include="../../src/OpenDemo/OpenDemo.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../expected/chaining.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../expected/open_addressing.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

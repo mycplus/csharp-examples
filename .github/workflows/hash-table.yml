@@ -1,0 +1,34 @@
+name: hash-table
+
+on:
+  push:
+    paths: ['data-structures/hash-table/**', '.github/workflows/hash-table.yml']
+  pull_request:
+    paths: ['data-structures/hash-table/**', '.github/workflows/hash-table.yml']
+
+defaults:
+  run:
+    working-directory: data-structures/hash-table
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build (analyzer warnings are errors)
+        run: dotnet build HashTable.slnx -c Release
+      - name: Tests
+        run: dotnet run --project tests/MapTests -c Release --no-build
+      - name: Chaining demo prints the article's output
+        shell: bash
+        run: dotnet run --project src/ChainDemo -c Release --no-build | diff --strip-trailing-cr - tests/expected/chaining.txt
+      - name: Open addressing demo prints the article's output
+        shell: bash
+        run: dotnet run --project src/OpenDemo -c Release --no-build | diff --strip-trailing-cr - tests/expected/open_addressing.txt
