@@ -1,0 +1,31 @@
+name: graph-data-structure
+
+on:
+  push:
+    paths: ['data-structures/graph-data-structure/**', '.github/workflows/graph-data-structure.yml']
+  pull_request:
+    paths: ['data-structures/graph-data-structure/**', '.github/workflows/graph-data-structure.yml']
+
+defaults:
+  run:
+    working-directory: data-structures/graph-data-structure
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build (analyzer warnings are errors)
+        run: dotnet build Graph.slnx -c Release
+      - name: Tests
+        run: dotnet run --project tests/GraphTests -c Release --no-build
+      - name: Graph demo prints the article's output
+        shell: bash
+        run: dotnet run --project src/GraphDemo -c Release --no-build | diff --strip-trailing-cr - tests/expected/ordered.txt
