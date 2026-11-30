@@ -7,6 +7,7 @@ C# source code examples accompanying programming tutorials on [MYCPLUS.com](http
 | Name | Description | Status |
 | --- | --- | --- |
 | [Stack](data-structures/stack/) | Array-backed and linked-list stacks, with a bracket checker | [![Stack](https://github.com/mycplus/csharp-examples/actions/workflows/stack.yml/badge.svg)](https://github.com/mycplus/csharp-examples/actions/workflows/stack.yml) |
+| [Queue](data-structures/queue/) | Circular-array and linked-list queues, plus a deque sliding window maximum | [![Queue](https://github.com/mycplus/csharp-examples/actions/workflows/queue.yml/badge.svg)](https://github.com/mycplus/csharp-examples/actions/workflows/queue.yml) |
 | [Prime Numbers](math/prime-numbers/) | Trial division up to the square root and the Sieve of Eratosthenes | [![Prime Numbers](https://github.com/mycplus/csharp-examples/actions/workflows/prime-numbers.yml/badge.svg)](https://github.com/mycplus/csharp-examples/actions/workflows/prime-numbers.yml) |
 | [Insertion Sort](sorting/insertion-sort/) | Stable insertion sort that shifts larger elements right | [![Insertion Sort](https://github.com/mycplus/csharp-examples/actions/workflows/insertion-sort.yml/badge.svg)](https://github.com/mycplus/csharp-examples/actions/workflows/insertion-sort.yml) |
 | [Selection Sort](sorting/selection-sort/) | Selection sort with at most n - 1 swaps | [![Selection Sort](https://github.com/mycplus/csharp-examples/actions/workflows/selection-sort.yml/badge.svg)](https://github.com/mycplus/csharp-examples/actions/workflows/selection-sort.yml) |

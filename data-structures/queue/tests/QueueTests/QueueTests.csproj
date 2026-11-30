@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MyCPlus.Queue.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/QueueDemo/QueueDemo.csproj" />
+    <ProjectReference Include="../../src/LinkedDemo/LinkedDemo.csproj" />
+    <ProjectReference Include="../../src/DequeDemo/DequeDemo.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../expected/array_queue.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../expected/linked_queue.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../expected/deque_demo.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

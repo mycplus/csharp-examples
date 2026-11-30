@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QueueDemo/QueueDemo.csproj" />
+    <Project Path="src/LinkedDemo/LinkedDemo.csproj" />
+    <Project Path="src/DequeDemo/DequeDemo.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QueueTests/QueueTests.csproj" />
+  </Folder>
+</Solution>

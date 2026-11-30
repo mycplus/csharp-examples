@@ -1,0 +1,37 @@
+name: queue
+
+on:
+  push:
+    paths: ['data-structures/queue/**', '.github/workflows/queue.yml']
+  pull_request:
+    paths: ['data-structures/queue/**', '.github/workflows/queue.yml']
+
+defaults:
+  run:
+    working-directory: data-structures/queue
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build (analyzer warnings are errors)
+        run: dotnet build Queue.slnx -c Release
+      - name: Tests
+        run: dotnet run --project tests/QueueTests -c Release --no-build
+      - name: Array queue demo prints the article's output
+        shell: bash
+        run: dotnet run --project src/QueueDemo -c Release --no-build | diff --strip-trailing-cr - tests/expected/array_queue.txt
+      - name: Linked queue demo prints the article's output
+        shell: bash
+        run: dotnet run --project src/LinkedDemo -c Release --no-build | diff --strip-trailing-cr - tests/expected/linked_queue.txt
+      - name: Deque demo prints the article's output
+        shell: bash
+        run: dotnet run --project src/DequeDemo -c Release --no-build | diff --strip-trailing-cr - tests/expected/deque_demo.txt
