@@ -1,0 +1,31 @@
+name: priority-queue
+
+on:
+  push:
+    paths: ['data-structures/priority-queue/**', '.github/workflows/priority-queue.yml']
+  pull_request:
+    paths: ['data-structures/priority-queue/**', '.github/workflows/priority-queue.yml']
+
+defaults:
+  run:
+    working-directory: data-structures/priority-queue
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build (analyzer warnings are errors)
+        run: dotnet build PriorityQueue.slnx -c Release
+      - name: Tests
+        run: dotnet run --project tests/HeapTests -c Release --no-build
+      - name: Priority queue demo prints the article's output
+        shell: bash
+        run: dotnet run --project src/HeapDemo -c Release --no-build | diff --strip-trailing-cr - tests/expected/ordered.txt
