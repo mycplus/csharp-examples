@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MyCPlus.Graph.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/GraphDemo/GraphDemo.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../expected/ordered.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
