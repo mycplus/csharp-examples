@@ -334,6 +334,8 @@ public static class Program
             }
             Check(map.Count == model.Count, "OpenMap: size matches Dictionary");
             Check(map.Count * 4 <= map.Capacity * 3, "OpenMap: live entries stay at or below 3/4");
+            Check((map.Count + map.Tombstones) * 4 <= map.Capacity * 3,
+                  "OpenMap: live entries plus tombstones stay at or below 3/4");
         }
 
         // Churn: remove every second prefilled key, then insert 300 fresh keys.
@@ -388,21 +390,19 @@ public static class Program
             Check(map.Remove(key), "tombstone: remove a live key");
         Check(map.Count == 2 && map.Capacity == 8, "tombstone: removals do not change capacity");
 
-        // Keys 6 and 7 fill the two empty slots, leaving four tombstones and no
-        // empty slot: a miss has to scan the whole table and still return false.
+        Check(map.Tombstones == 4, "tombstone: four removals leave four tombstones");
+
+        // Tombstones count toward the threshold: 2 live + 4 tombstones + 1 = 7
+        // is over 6, so inserting key 6 rebuilds at the same size first.
         map.Put(6, 6);
+        Check(map.Count == 3 && map.Capacity == 8, "tombstone: rebuilt in place, not doubled");
+        Check(map.Tombstones == 0, "tombstone: the rebuild drops every tombstone");
+        Check(!map.TryGet(2, out _) && !map.TryGet(5, out _), "tombstone: removed keys stay missing");
+
+        // Three more keys reach the live threshold of 6 at capacity 8; the
+        // seventh live entry doubles the table.
         map.Put(7, 7);
-        Check(map.Count == 4 && map.Capacity == 8, "tombstone: no growth below the threshold");
-        Check(!map.TryGet(100, out _), "tombstone: miss with no empty slot");
-
-        // An insert reuses the first tombstone on its probe chain. The live
-        // count is still below the threshold, so there is no rehash.
         map.Put(100, 100);
-        Check(map.Count == 5 && map.Capacity == 8, "tombstone: insert reuses a tombstone");
-        Check(map.TryGet(100, out int stored) && stored == 100,
-              "tombstone: reused slot stores the value");
-
-        // Crossing the threshold rehashes and drops the remaining tombstones.
         map.Put(101, 101);
         Check(map.Count == 6 && map.Capacity == 8, "tombstone: sixth live entry at capacity 8");
         map.Put(102, 102);
@@ -412,8 +412,22 @@ public static class Program
             Check(map.TryGet(key, out int value) && value == key,
                   "tombstone: live key survives the rehash");
         }
-        Check(!map.TryGet(2, out _) && !map.TryGet(5, out _),
-              "tombstone: removed keys stay missing after the rehash");
+
+        // Removing one key and inserting a different one, 10,000 times at a
+        // fixed live count, keeps live entries plus tombstones at or under 3/4.
+        var churn = new OpenMap<int, int>();
+        for (int key = 0; key < 5; key++)
+            churn.Put(key, key);
+        bool bounded = true;
+        for (int key = 5; key < 10005; key++)
+        {
+            churn.Remove(key - 5);
+            churn.Put(key, key);
+            bounded &= (churn.Count + churn.Tombstones) * 4 <= churn.Capacity * 3;
+        }
+        Check(bounded, "churn: live entries plus tombstones stay at or under 3/4");
+        Check(churn.Capacity == 8 && churn.Count == 5, "churn: capacity 8 and five live entries");
+        Check(!churn.TryGet(0, out _), "churn: the oldest key is missing");
     }
 
     private static void CheckProbingWraps()
