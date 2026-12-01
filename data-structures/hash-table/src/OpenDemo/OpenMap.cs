@@ -24,12 +24,16 @@ public sealed class OpenMap<TKey, TValue>
     private TValue[] _values = new TValue[8];
     private Slot[] _slots = new Slot[8];
     private int _count;
+    private int _tombstones;
 
     /// <summary>Live entries in the map.</summary>
     public int Count => _count;
 
     /// <summary>Table slots. Starts at 8 and doubles; always a power of two.</summary>
     public int Capacity => _slots.Length;
+
+    /// <summary>Tombstone slots left by removals; a rehash drops them.</summary>
+    public int Tombstones => _tombstones;
 
     /// <summary>Inserts a new key or overwrites the value of an existing one.</summary>
     public void Put(TKey key, TValue value)
@@ -45,9 +49,14 @@ public sealed class OpenMap<TKey, TValue>
         }
 
         // Grow before the new key goes in, never after: the demo's sizes and
-        // the capacity it prints depend on this order.
-        if (_count + 1 > (_slots.Length * 3) / 4)
-            Grow();
+        // the capacity it prints depend on this order. Tombstones count toward
+        // the threshold too: double when the live entries need it, otherwise
+        // rebuild at the same size to drop the tombstones.
+        int limit = (_slots.Length * 3) / 4;
+        if (_count + 1 > limit)
+            Rehash(_slots.Length * 2);
+        else if (_count + _tombstones + 1 > limit)
+            Rehash(_slots.Length);
 
         Insert(key, value);
         _count++;
@@ -84,6 +93,7 @@ public sealed class OpenMap<TKey, TValue>
         _keys[slot] = default!;      // drop the reference so the GC can reclaim it
         _values[slot] = default!;
         _count--;
+        _tombstones++;
         return true;
     }
 
@@ -136,21 +146,25 @@ public sealed class OpenMap<TKey, TValue>
         if (target < 0)
             throw new InvalidOperationException("The table is full.");
 
+        if (_slots[target] == Slot.Tombstone)
+            _tombstones--;           // the insert reuses the tombstone
         _keys[target] = key;
         _values[target] = value;
         _slots[target] = Slot.Occupied;
     }
 
-    // Doubling is amortized O(1) per insert. Rehashing copies only live entries,
-    // so every tombstone disappears in the new table.
-    private void Grow()
+    // Rebuilds at newCapacity, the same size or double. Doubling is amortized
+    // O(1) per insert. Rehashing copies only live entries, so every tombstone
+    // disappears in the new table.
+    private void Rehash(int newCapacity)
     {
         TKey[] oldKeys = _keys;
         TValue[] oldValues = _values;
         Slot[] oldSlots = _slots;
-        _keys = new TKey[oldSlots.Length * 2];
-        _values = new TValue[oldSlots.Length * 2];
-        _slots = new Slot[oldSlots.Length * 2];
+        _keys = new TKey[newCapacity];
+        _values = new TValue[newCapacity];
+        _slots = new Slot[newCapacity];
+        _tombstones = 0;
         for (int slot = 0; slot < oldSlots.Length; slot++)
         {
             if (oldSlots[slot] == Slot.Occupied)
