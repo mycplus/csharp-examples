@@ -16,7 +16,7 @@ public sealed class ArrayQueue<T>
     {
         if (_count == _items.Length)
             Grow();
-        _items[(_head + _count) % _items.Length] = value;
+        _items[Physical(_count)] = value;
         _count++;
     }
 
@@ -69,8 +69,16 @@ public sealed class ArrayQueue<T>
             throw new InvalidOperationException("Queue is full.");
         var grown = new T[newLength];
         for (int i = 0; i < _count; i++)
-            grown[i] = _items[(_head + i) % _items.Length];
+            grown[i] = _items[Physical(i)];
         _items = grown;
         _head = 0;
+    }
+
+    // Logical offset (0 is the front) to array index, without computing
+    // _head + offset, which could overflow near Array.MaxLength.
+    private int Physical(int offset)
+    {
+        int untilEnd = _items.Length - _head;
+        return offset < untilEnd ? _head + offset : offset - untilEnd;
     }
 }

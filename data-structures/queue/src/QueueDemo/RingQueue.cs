@@ -27,7 +27,7 @@ public sealed class RingQueue<T>
     {
         if (_count == _items.Length)
             return false;
-        _items[(_head + _count) % _items.Length] = value;
+        _items[Physical(_count)] = value;
         _count++;
         return true;
     }
@@ -68,5 +68,12 @@ public sealed class RingQueue<T>
         }
         value = _items[_head];
         return true;
+    }
+
+    // Logical offset to array index, without the int overflow of _head + offset.
+    private int Physical(int offset)
+    {
+        int untilEnd = _items.Length - _head;
+        return offset < untilEnd ? _head + offset : offset - untilEnd;
     }
 }
