@@ -1,0 +1,31 @@
+name: doubly-linked-list
+
+on:
+  push:
+    paths: ['data-structures/doubly-linked-list/**', '.github/workflows/doubly-linked-list.yml']
+  pull_request:
+    paths: ['data-structures/doubly-linked-list/**', '.github/workflows/doubly-linked-list.yml']
+
+defaults:
+  run:
+    working-directory: data-structures/doubly-linked-list
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build (analyzer warnings are errors)
+        run: dotnet build DoublyLinkedList.slnx -c Release
+      - name: Tests
+        run: dotnet run --project tests/ListTests -c Release --no-build
+      - name: Doubly linked list demo prints the article's output
+        shell: bash
+        run: dotnet run --project src/ListDemo -c Release --no-build | diff --strip-trailing-cr - tests/expected/ordered.txt
